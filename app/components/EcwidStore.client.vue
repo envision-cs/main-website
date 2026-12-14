@@ -141,6 +141,9 @@ onUnmounted(() => {
   font-size: 0.95rem;
   line-height: 1.5;
 }
+#my-store-15518248 .envision-shipping-note div {
+  margin-top: 0.6rem;
+}
 #my-store-15518248 .envision-shipping-note strong {
   display: block;
   margin-bottom: 0.25rem;
