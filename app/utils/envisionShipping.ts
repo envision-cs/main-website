@@ -19,8 +19,8 @@ type Store = {
 };
 
 const installed = new WeakSet<Store>();
-const policy =
-  'A single $30 shipping fee applies to 1–5 eligible pieces per order. Mix and match 6 or more to waive it. Only Envision Core 365 Radiant polos, the CE701 Cruise vest, Devon & Jones D995 and D995W soft shell jackets, and Envision Columbia Tamiami short-sleeve shirts count.';
+const styles =
+  'Core 365 Radiant polos, CE701 Cruise vests, Devon & Jones D995 and D995W jackets, and Columbia Tamiami short-sleeve shirts.';
 
 export function installShipping(store: Store) {
   if (installed.has(store)) return;
@@ -58,15 +58,25 @@ export function installShipping(store: Store) {
     note.className = 'envision-shipping-note';
     const heading = document.createElement('strong');
     heading.textContent = product
-      ? 'Mix & Match'
+      ? 'Heads up! This item may add $30 in shipping.'
       : charge
-        ? 'Add ' +
-          (6 - count) +
-          ' more eligible ' +
-          (count === 5 ? 'piece' : 'pieces') +
-          ' to waive the $30 fee.'
-        : 'Mix & Match shipping fee waived.';
-    note.append(heading, document.createTextNode(policy));
+        ? 'Heads up! Your total includes a $30 shipping fee.'
+        : 'You’ve reached 6 pieces! Shipping is free.';
+    note.append(heading);
+    if (product) {
+      note.append(
+        'The fee applies once per order for 1–5 pieces from this group. Mix and match 6 or more for free shipping. Everything else in the store ships free.',
+      );
+    } else if (charge) {
+      note.append(
+        `You have ${count} of 6 qualifying pieces. Add ${6 - count} more from this group to remove the fee. Everything else ships free.`,
+      );
+    }
+    if (product || charge) {
+      const list = document.createElement('div');
+      list.textContent = 'Only these items count toward the 6 — ' + styles;
+      note.append(list);
+    }
     const anchor = root.querySelector(
       product ? '.product-details__sidebar .product-details__product-price' : '.ec-cart',
     );
