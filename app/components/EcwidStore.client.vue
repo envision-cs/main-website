@@ -3,12 +3,12 @@
 </template>
 
 <script setup lang="ts">
+import { installShipping } from '../utils/envisionShipping';
+
 declare global {
   interface Window {
     xProductBrowser?: (...options: string[]) => void;
-    Ecwid?: {
-      OnPageLoaded?: { add: (callback: (page: { type: string }) => void) => void };
-    };
+    Ecwid?: Parameters<typeof installShipping>[0];
   }
 }
 
@@ -41,6 +41,9 @@ function addProductTrail(page: { type: string }) {
 }
 
 function initializeStore() {
+  if (window.Ecwid?.OnPageLoaded && window.Ecwid.OnCartChanged) {
+    installShipping(window.Ecwid);
+  }
   window.xProductBrowser?.(
     'categoriesPerRow=3',
     'views=grid(20,3) list(60) table(60)',
@@ -87,9 +90,7 @@ onUnmounted(() => {
    store's container. Inside the Envision category, hide the breadcrumb link to
    the shared store root (the brand chooser) so breadcrumbs start at Envision.
    Pages outside Envision keep Ecwid's default breadcrumbs. */
-#my-store-15518248
-  .ec-breadcrumbs:has(a[data-category-id='156563002'])
-  a[data-category-id='0'],
+#my-store-15518248 .ec-breadcrumbs:has(a[data-category-id='156563002']) a[data-category-id='0'],
 #my-store-15518248
   .ec-breadcrumbs:has(a[data-category-id='156563002'])
   a[data-category-id='0']
@@ -125,7 +126,23 @@ onUnmounted(() => {
   display: none !important;
 }
 
-#my-store-15518248 .envision-product-trail + .product-details .product-details__sidebar .ec-breadcrumbs {
+#my-store-15518248
+  .envision-product-trail
+  + .product-details
+  .product-details__sidebar
+  .ec-breadcrumbs {
   display: none !important;
+}
+#my-store-15518248 .envision-shipping-note {
+  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  background: #eef5f8;
+  color: #112e42;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+#my-store-15518248 .envision-shipping-note strong {
+  display: block;
+  margin-bottom: 0.25rem;
 }
 </style>
